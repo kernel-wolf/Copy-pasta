@@ -7,6 +7,7 @@
   'use strict';
 
   const STORAGE_KEY = 'disabledSites';
+  const TAB_SWITCH_KEY = 'hideTabSwitchSites';
   const STATE_MESSAGE = 'copy-pasta:state';
 
   let lastCopiedText = '';
@@ -18,15 +19,25 @@
     );
   }
 
-  function postState(enabled) {
-    window.postMessage({ source: 'copy-pasta', type: STATE_MESSAGE, enabled }, '*');
+  function postState(state) {
+    window.postMessage({
+      source: 'copy-pasta',
+      type: STATE_MESSAGE,
+      enabled: state.enabled,
+      hideTabSwitch: state.hideTabSwitch
+    }, '*');
   }
 
   async function getState() {
-    const data = await chrome.storage.local.get(STORAGE_KEY);
+    const data = await chrome.storage.local.get([STORAGE_KEY, TAB_SWITCH_KEY]);
     const disabledSites = data[STORAGE_KEY] || [];
     const hostname = location.hostname;
-    return { enabled: !isDisabled(hostname, disabledSites), hostname, disabledSites };
+    return {
+      enabled: !isDisabled(hostname, disabledSites),
+      hideTabSwitch: isDisabled(hostname, data[TAB_SWITCH_KEY] || []),
+      hostname,
+      disabledSites
+    };
   }
 
   async function writeClipboard(text) {
@@ -107,9 +118,8 @@
   getState().then((state) => postState(state.enabled));
 
   chrome.storage.onChanged.addListener((changes, area) => {
-    if (area !== 'local' || !changes[STORAGE_KEY]) return;
-    const list = changes[STORAGE_KEY].newValue || [];
-    postState(!isDisabled(location.hostname, list));
+    if (area !== 'local' || !(STORAGE_KEY in changes || TAB_SWITCH_KEY in changes)) return;
+    getState().then(postState);
   });
 
   chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {

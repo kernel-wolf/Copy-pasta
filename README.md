@@ -75,6 +75,19 @@ To turn it back on later, open that site, click the icon, and switch it back on 
 
 ---
 
+## Part 5: Stop a website from reporting tab switches
+
+Some learning or test websites warn you — or say they will report you — when you switch to another tab. To stop that on a specific site:
+
+1. Open that website (for example `litcoder.in`).
+2. Click the **Copy Pasta** icon.
+3. Switch on **Hide tab switches from this site**.
+4. Reload the page once.
+
+With this on, that website is told the tab is still visible and focused even when you switch away, so it won't notice the switch. It is **off for every other site**, so things like videos pausing when you leave the tab still work normally. To turn it off again, switch the toggle off and reload the page.
+
+---
+
 ## Getting updates later
 
 When a newer version is posted on GitHub:
@@ -94,6 +107,7 @@ When a newer version is posted on GitHub:
 | I installed it but an already-open tab still blocks copying | Reload that tab (circular arrow button). |
 | The Copy Pasta card shows an error | Go to `chrome://extensions`, click **Remove**, then repeat Part 2 and pick the folder you extracted in Part 1. |
 | A code editor still says "copy paste is not allowed" | Click inside the editor, open the Copy Pasta icon, and use **Paste into editor**. |
+| A site still warns about switching tabs | Switch on **Hide tab switches from this site** in the popup, then reload the page. |
 | The icon isn't visible | Click the puzzle-piece icon in Chrome's toolbar and pin **Copy Pasta**. |
 | Windows asks what to open the ZIP with | Right-click the ZIP file and choose **Extract All…** instead of double-clicking it. |
 

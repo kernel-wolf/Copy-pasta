@@ -1,8 +1,10 @@
 const STORAGE_KEY = 'disabledSites';
+const TAB_SWITCH_KEY = 'hideTabSwitchSites';
 
 const badge = document.getElementById('status-badge');
 const domainEl = document.getElementById('domain');
 const toggle = document.getElementById('enabled-toggle');
+const tabSwitchToggle = document.getElementById('tab-switch-toggle');
 const copyButton = document.getElementById('copy-all');
 const pasteEditorButton = document.getElementById('paste-editor');
 const feedback = document.getElementById('feedback');
@@ -11,7 +13,12 @@ const pausedList = document.getElementById('paused-list');
 
 let activeTab = null;
 let disabledSites = [];
+let hideTabSwitchSites = [];
 let hostname = '';
+
+function matchesSite(list) {
+  return (list || []).some((site) => hostname === site || hostname.endsWith('.' + site));
+}
 
 function setFeedback(message, isError = false) {
   feedback.textContent = message || '';
@@ -19,10 +26,11 @@ function setFeedback(message, isError = false) {
 }
 
 function renderStatus() {
-  const enabled = !disabledSites.includes(hostname) &&
-    !disabledSites.some((site) => hostname.endsWith('.' + site));
+  const enabled = !matchesSite(disabledSites);
   toggle.checked = enabled;
   toggle.disabled = !activeTab;
+  tabSwitchToggle.checked = matchesSite(hideTabSwitchSites);
+  tabSwitchToggle.disabled = !activeTab;
   copyButton.disabled = !activeTab;
   pasteEditorButton.disabled = !activeTab;
   badge.textContent = enabled ? 'Active' : 'Paused';
@@ -158,8 +166,9 @@ async function init() {
 
   hostname = parsed.hostname;
   domainEl.textContent = hostname;
-  const stored = await chrome.storage.local.get(STORAGE_KEY);
+  const stored = await chrome.storage.local.get([STORAGE_KEY, TAB_SWITCH_KEY]);
   disabledSites = stored[STORAGE_KEY] || [];
+  hideTabSwitchSites = stored[TAB_SWITCH_KEY] || [];
   renderStatus();
   renderPausedSites();
 }
@@ -167,6 +176,17 @@ async function init() {
 toggle.addEventListener('change', () => {
   if (toggle.checked) resumeSite(hostname);
   else pauseSite();
+});
+
+tabSwitchToggle.addEventListener('change', () => {
+  if (tabSwitchToggle.checked) {
+    if (!hideTabSwitchSites.includes(hostname)) hideTabSwitchSites.push(hostname);
+  } else {
+    hideTabSwitchSites = hideTabSwitchSites.filter(
+      (site) => site !== hostname && !hostname.endsWith('.' + site)
+    );
+  }
+  chrome.storage.local.set({ [TAB_SWITCH_KEY]: hideTabSwitchSites });
 });
 copyButton.addEventListener('click', copyAllText);
 pasteEditorButton.addEventListener('click', pasteIntoEditor);

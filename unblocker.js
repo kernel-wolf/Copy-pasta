@@ -26,6 +26,7 @@
   ]);
   const PASTE_ENFORCEMENT_PATTERN =
     /(?:(?:paste|clipboard)[^;]{0,100}(?:not\s+allowed|not\s+permitted|block|den|disable|forbid|reject|prevent|toast|alert|warn))|(?:(?:not\s+allowed|not\s+permitted|block|den|forbid|reject)[^;]{0,100}(?:paste|clipboard))|insertFromPaste/i;
+  const TAB_WATCH_EVENTS = new Set(['visibilitychange', 'blur', 'focusout', 'pagehide']);
   const SHORTCUT_KEYS = new Set(['c', 'v', 'x', 'a']);
 
   // :not(#id) gives high specificity so class-based !important rules lose.
@@ -49,6 +50,7 @@
 
   const nativeAddEventListener = EventTarget.prototype.addEventListener;
   let enabled = true;
+  let hideTabSwitch = false;
   let styleEl = null;
   let observer = null;
 
@@ -89,6 +91,32 @@
     event.stopImmediatePropagation();
   }
 
+  function shieldTabSwitch(event) {
+    if (hideTabSwitch) event.stopImmediatePropagation();
+  }
+
+  function installTabVisibilitySpoof() {
+    const hiddenDesc = Object.getOwnPropertyDescriptor(Document.prototype, 'hidden');
+    const stateDesc = Object.getOwnPropertyDescriptor(Document.prototype, 'visibilityState');
+    if (hiddenDesc && hiddenDesc.get) {
+      Object.defineProperty(document, 'hidden', {
+        configurable: true,
+        get: () => (hideTabSwitch ? false : hiddenDesc.get.call(document))
+      });
+    }
+    if (stateDesc && stateDesc.get) {
+      Object.defineProperty(document, 'visibilityState', {
+        configurable: true,
+        get: () => (hideTabSwitch ? 'visible' : stateDesc.get.call(document))
+      });
+    }
+    const nativeHasFocus = document.hasFocus ? document.hasFocus.bind(document) : () => true;
+    Object.defineProperty(document, 'hasFocus', {
+      configurable: true,
+      value: () => (hideTabSwitch ? true : nativeHasFocus())
+    });
+  }
+
   function cleanElement(element) {
     if (!element || element.nodeType !== 1) return;
     for (const attr of BLOCKED_ATTRS) {
@@ -116,8 +144,9 @@
     }
   }
 
-  function setEnabled(value) {
+  function setEnabled(value, tabSwitchValue) {
     enabled = !!value;
+    if (typeof tabSwitchValue === 'boolean') hideTabSwitch = tabSwitchValue;
     if (enabled) {
       ensureStyle();
       cleanDocument();
@@ -153,6 +182,7 @@
     EventTarget.prototype.addEventListener = function (type, listener, options) {
       if (enabled && typeof listener === 'function') {
         if (BLOCKED_EVENTS.has(type)) return;
+        if (hideTabSwitch && TAB_WATCH_EVENTS.has(type)) return;
         const source = Function.prototype.toString.call(listener);
         if (MOUSE_EVENTS.has(type) && SELECTION_BLOCK_PATTERN.test(source)) return;
         if (PASTE_ENFORCEMENT_EVENTS.has(type) && PASTE_ENFORCEMENT_PATTERN.test(source)) {
@@ -172,11 +202,15 @@
     for (const type of ['beforeinput', 'input', 'drop']) {
       nativeAddEventListener.call(window, type, shieldPaste, true);
     }
+    for (const type of TAB_WATCH_EVENTS) {
+      nativeAddEventListener.call(window, type, shieldTabSwitch, true);
+    }
+    installTabVisibilitySpoof();
 
     nativeAddEventListener.call(window, 'message', (event) => {
       if (!event.data || event.data.source !== 'copy-pasta') return;
       if (event.data.type === STATE_MESSAGE) {
-        setEnabled(event.data.enabled);
+        setEnabled(event.data.enabled, event.data.hideTabSwitch);
       }
     });
 

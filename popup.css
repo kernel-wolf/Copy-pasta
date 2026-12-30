@@ -68,6 +68,10 @@ h2 {
   font-weight: 500;
 }
 
+.toggle-row + .toggle-row {
+  border-top: 0;
+}
+
 .toggle-row input {
   position: absolute;
   opacity: 0;
