@@ -4,6 +4,7 @@ const badge = document.getElementById('status-badge');
 const domainEl = document.getElementById('domain');
 const toggle = document.getElementById('enabled-toggle');
 const copyButton = document.getElementById('copy-all');
+const pasteEditorButton = document.getElementById('paste-editor');
 const feedback = document.getElementById('feedback');
 const pausedSection = document.getElementById('paused-section');
 const pausedList = document.getElementById('paused-list');
@@ -23,6 +24,7 @@ function renderStatus() {
   toggle.checked = enabled;
   toggle.disabled = !activeTab;
   copyButton.disabled = !activeTab;
+  pasteEditorButton.disabled = !activeTab;
   badge.textContent = enabled ? 'Active' : 'Paused';
   badge.classList.toggle('paused', !enabled);
 }
@@ -97,6 +99,44 @@ async function copyAllText() {
   }
 }
 
+async function pasteIntoEditor() {
+  setFeedback('');
+  pasteEditorButton.disabled = true;
+  try {
+    let text = '';
+    if (navigator.clipboard && navigator.clipboard.readText) {
+      try {
+        text = await navigator.clipboard.readText();
+      } catch (_) {
+        // Fall back to the last text copied on this page.
+      }
+    }
+    if (!text) {
+      const last = await chrome.tabs
+        .sendMessage(activeTab.id, { type: 'getLastCopied' })
+        .catch(() => null);
+      text = (last && last.text) || '';
+    }
+    if (!text) {
+      setFeedback('Clipboard is empty. Copy some code first.', true);
+      return;
+    }
+    const result = await chrome.tabs.sendMessage(activeTab.id, {
+      type: 'injectText',
+      text
+    });
+    if (result && result.ok) {
+      setFeedback(`Inserted ${result.length} characters.`);
+    } else {
+      setFeedback((result && result.error) || 'Could not paste into the editor.', true);
+    }
+  } catch (error) {
+    setFeedback(error.message || String(error), true);
+  } finally {
+    pasteEditorButton.disabled = !activeTab;
+  }
+}
+
 async function init() {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   activeTab = tab && tab.url ? tab : null;
@@ -129,5 +169,6 @@ toggle.addEventListener('change', () => {
   else pauseSite();
 });
 copyButton.addEventListener('click', copyAllText);
+pasteEditorButton.addEventListener('click', pasteIntoEditor);
 
 init();

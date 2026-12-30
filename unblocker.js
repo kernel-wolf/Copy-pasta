@@ -21,6 +21,11 @@
   // force user-select:none are stripped, while normal UI handlers stay intact.
   const SELECTION_BLOCK_PATTERN = /removeAllRanges|\.empty\s*\(|userSelect|user-select/i;
   const MOUSE_EVENTS = new Set(['mousedown', 'mouseup', 'click']);
+  const PASTE_ENFORCEMENT_EVENTS = new Set([
+    'keydown', 'keyup', 'beforeinput', 'input', 'drop', 'focus', 'focusin'
+  ]);
+  const PASTE_ENFORCEMENT_PATTERN =
+    /(?:(?:paste|clipboard)[^;]{0,100}(?:not\s+allowed|not\s+permitted|block|den|disable|forbid|reject|prevent|toast|alert|warn))|(?:(?:not\s+allowed|not\s+permitted|block|den|forbid|reject)[^;]{0,100}(?:paste|clipboard))|insertFromPaste/i;
   const SHORTCUT_KEYS = new Set(['c', 'v', 'x', 'a']);
 
   // :not(#id) gives high specificity so class-based !important rules lose.
@@ -55,6 +60,12 @@
 
   function shield(event) {
     if (!enabled) return;
+    if (event.type === 'copy') {
+      const text = (window.getSelection() || '').toString();
+      if (text) {
+        window.postMessage({ source: 'copy-pasta', type: 'copy-pasta:copied', text }, '*');
+      }
+    }
     // Stop the page's listeners (including inline on* handlers) from
     // cancelling the native clipboard / selection / context menu action.
     event.stopImmediatePropagation();
@@ -64,6 +75,18 @@
     if (enabled && isShortcut(event)) {
       event.stopImmediatePropagation();
     }
+  }
+
+  function shieldPaste(event) {
+    if (!enabled) return;
+    if (event.type === 'beforeinput' || event.type === 'input') {
+      if (!/paste|drop/i.test(event.inputType || '')) return;
+    }
+    if (event.type === 'drop') {
+      const types = event.dataTransfer && event.dataTransfer.types;
+      if (!types || !Array.from(types).some((type) => /text|html|uri/i.test(type))) return;
+    }
+    event.stopImmediatePropagation();
   }
 
   function cleanElement(element) {
@@ -130,8 +153,9 @@
     EventTarget.prototype.addEventListener = function (type, listener, options) {
       if (enabled && typeof listener === 'function') {
         if (BLOCKED_EVENTS.has(type)) return;
-        if (MOUSE_EVENTS.has(type) &&
-            SELECTION_BLOCK_PATTERN.test(Function.prototype.toString.call(listener))) {
+        const source = Function.prototype.toString.call(listener);
+        if (MOUSE_EVENTS.has(type) && SELECTION_BLOCK_PATTERN.test(source)) return;
+        if (PASTE_ENFORCEMENT_EVENTS.has(type) && PASTE_ENFORCEMENT_PATTERN.test(source)) {
           return;
         }
       }
@@ -145,6 +169,9 @@
     }
     nativeAddEventListener.call(window, 'keydown', shieldShortcut, true);
     nativeAddEventListener.call(window, 'keyup', shieldShortcut, true);
+    for (const type of ['beforeinput', 'input', 'drop']) {
+      nativeAddEventListener.call(window, type, shieldPaste, true);
+    }
 
     nativeAddEventListener.call(window, 'message', (event) => {
       if (!event.data || event.data.source !== 'copy-pasta') return;

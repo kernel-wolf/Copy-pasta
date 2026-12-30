@@ -3,7 +3,7 @@
   "name": "Copy Pasta",
   "version": "1.0.0",
   "description": "Unblocks text selection, copy, paste, and right-click menus on sites that restrict them.",
-  "permissions": ["storage", "scripting", "clipboardWrite", "activeTab"],
+  "permissions": ["storage", "scripting", "clipboardWrite", "clipboardRead", "activeTab"],
   "host_permissions": ["<all_urls>"],
   "action": {
     "default_popup": "popup.html",

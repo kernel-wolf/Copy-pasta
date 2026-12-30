@@ -16,6 +16,7 @@ Reload an already-open tab once after installing so the content scripts run from
 - **On by default** on every site. No setup needed.
 - **Toggle off for a site** in the popup (chrome icon → Copy Pasta → "Unblock copy & paste here"). Paused domains are saved in `chrome.storage.local` and listed in the popup with a **Resume** button. The change applies immediately; reload the tab if a page cached its own restrictions.
 - **Copy all page text** copies the page's visible text to the clipboard in one click, as a fallback for stubborn pages.
+- **Paste into editor** reads your clipboard (or the last text copied on the page) and inserts it directly into the focused code editor via `insertText`, bypassing the site's paste-event checks entirely. Click inside the editor first, then use the popup button.
 
 ## How it bypasses restrictions
 
