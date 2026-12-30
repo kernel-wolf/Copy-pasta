@@ -82,9 +82,11 @@ Some learning or test websites warn you — or say they will report you — when
 1. Open that website (for example `litcoder.in`).
 2. Click the **Copy Pasta** icon.
 3. Switch on **Hide tab switches from this site**.
-4. Reload the page once.
+4. **Reload the page once.** This is important — turn it on before the page loads, or reload after turning it on.
 
 With this on, that website is told the tab is still visible and focused even when you switch away, so it won't notice the switch. It is **off for every other site**, so things like videos pausing when you leave the tab still work normally. To turn it off again, switch the toggle off and reload the page.
+
+**Important note:** This hides tab switches that the website checks inside your browser. It cannot stop tests that use your camera, your microphone, screen sharing, or a separate locked-down test app. Also, if a test sends a "left the page" message to its own server another way, I need that specific page to add a fix.
 
 ---
 
