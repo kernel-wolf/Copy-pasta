@@ -26,7 +26,10 @@
   ]);
   const PASTE_ENFORCEMENT_PATTERN =
     /(?:(?:paste|clipboard)[^;]{0,100}(?:not\s+allowed|not\s+permitted|block|den|disable|forbid|reject|prevent|toast|alert|warn))|(?:(?:not\s+allowed|not\s+permitted|block|den|forbid|reject)[^;]{0,100}(?:paste|clipboard))|insertFromPaste/i;
-  const TAB_WATCH_EVENTS = new Set(['visibilitychange', 'blur', 'focusout', 'pagehide']);
+  const TAB_WATCH_EVENTS = new Set([
+    'visibilitychange', 'webkitvisibilitychange', 'blur', 'focusout',
+    'pagehide', 'mouseleave', 'mouseout'
+  ]);
   const SHORTCUT_KEYS = new Set(['c', 'v', 'x', 'a']);
 
   // :not(#id) gives high specificity so class-based !important rules lose.
@@ -96,25 +99,47 @@
   }
 
   function installTabVisibilitySpoof() {
-    const hiddenDesc = Object.getOwnPropertyDescriptor(Document.prototype, 'hidden');
-    const stateDesc = Object.getOwnPropertyDescriptor(Document.prototype, 'visibilityState');
-    if (hiddenDesc && hiddenDesc.get) {
-      Object.defineProperty(document, 'hidden', {
-        configurable: true,
-        get: () => (hideTabSwitch ? false : hiddenDesc.get.call(document))
-      });
-    }
-    if (stateDesc && stateDesc.get) {
-      Object.defineProperty(document, 'visibilityState', {
-        configurable: true,
-        get: () => (hideTabSwitch ? 'visible' : stateDesc.get.call(document))
-      });
+    const pairs = [
+      ['hidden', false],
+      ['webkitHidden', false],
+      ['visibilityState', 'visible'],
+      ['webkitVisibilityState', 'visible']
+    ];
+    for (const [prop, fakeValue] of pairs) {
+      const desc = Object.getOwnPropertyDescriptor(Document.prototype, prop);
+      if (desc && desc.get) {
+        Object.defineProperty(document, prop, {
+          configurable: true,
+          get: () => (hideTabSwitch ? fakeValue : desc.get.call(document))
+        });
+      }
     }
     const nativeHasFocus = document.hasFocus ? document.hasFocus.bind(document) : () => true;
     Object.defineProperty(document, 'hasFocus', {
       configurable: true,
       value: () => (hideTabSwitch ? true : nativeHasFocus())
     });
+
+    // Block direct property assignment like window.onblur = fn / document.onvisibilitychange = fn.
+    for (const [target, prop] of [
+      [window, 'onblur'],
+      [window, 'onfocusout'],
+      [window, 'onpagehide'],
+      [document, 'onvisibilitychange'],
+      [document, 'onwebkitvisibilitychange']
+    ]) {
+      const desc = Object.getOwnPropertyDescriptor(target, prop);
+      if (desc && desc.set) {
+        Object.defineProperty(target, prop, {
+          configurable: true,
+          get: desc.get,
+          set: (fn) => {
+            if (hideTabSwitch) return;
+            return desc.set.call(target, fn);
+          }
+        });
+      }
+    }
   }
 
   function cleanElement(element) {
