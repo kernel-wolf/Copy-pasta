@@ -147,8 +147,8 @@
     nativeAddEventListener.call(window, 'keyup', shieldShortcut, true);
 
     nativeAddEventListener.call(window, 'message', (event) => {
-      if (event.source !== window || !event.data) return;
-      if (event.data.source === 'copy-pasta' && event.data.type === STATE_MESSAGE) {
+      if (!event.data || event.data.source !== 'copy-pasta') return;
+      if (event.data.type === STATE_MESSAGE) {
         setEnabled(event.data.enabled);
       }
     });
