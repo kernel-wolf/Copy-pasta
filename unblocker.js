@@ -32,22 +32,25 @@
   ]);
   const SHORTCUT_KEYS = new Set(['c', 'v', 'x', 'a']);
 
-  // :not(#id) gives high specificity so class-based !important rules lose.
+  // Repeated :not(#id) bumps specificity so page !important rules lose.
   const STYLE_CSS = `
-    html body *:not(#__copy_pasta_no_match),
-    html body *:not(#__copy_pasta_no_match)::before,
-    html body *:not(#__copy_pasta_no_match)::after {
-      user-select: auto !important;
-      -webkit-user-select: auto !important;
-      -moz-user-select: auto !important;
-      -ms-user-select: auto !important;
-      -webkit-touch-callout: default !important;
-    }
-    html body input:not(#__copy_pasta_no_match),
-    html body textarea:not(#__copy_pasta_no_match),
-    html body [contenteditable]:not(#__copy_pasta_no_match) {
+    html body *:not(#__cp_a):not(#__cp_b),
+    html body *:not(#__cp_a):not(#__cp_b)::before,
+    html body *:not(#__cp_a):not(#__cp_b)::after {
       user-select: text !important;
       -webkit-user-select: text !important;
+      -moz-user-select: text !important;
+      -ms-user-select: text !important;
+      -webkit-touch-callout: default !important;
+      -webkit-user-drag: auto !important;
+    }
+    html body input:not(#__cp_a):not(#__cp_b),
+    html body textarea:not(#__cp_a):not(#__cp_b),
+    html body [contenteditable]:not(#__cp_a):not(#__cp_b),
+    html body [contenteditable]:not(#__cp_a):not(#__cp_b) *:not(#__cp_a):not(#__cp_b) {
+      user-select: text !important;
+      -webkit-user-select: text !important;
+      -webkit-user-drag: auto !important;
     }
   `;
 
