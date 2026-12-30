@@ -6,6 +6,21 @@ It works only in **Google Chrome** (also works in browsers built on Chrome, like
 
 ---
 
+## What Copy Pasta actually does
+
+- **Unblocks copy and paste on the page.** Some websites add code that cancels your selection, right-click, copy, or paste. Copy Pasta stops that blocking code from getting in the way, so normal selecting, **Ctrl + C / Ctrl + V** (or **Command + C / V** on a Mac), and right-click work again. It can also copy all the text on a page, or paste text straight into a code editor when a site shows a "paste not allowed" message.
+- **Can hide tab switches (only when you turn it on for a site).** When you switch tabs, Chrome really does switch tabs. If you turn on **Hide tab switches from this site**, Copy Pasta tells that website "this tab is still visible and active," so the website's code never gets the signal that you left. That means the tab switch is **not registered by the page** — it is not recorded and then hidden later. This option is off unless you turn it on for a specific site.
+
+## Important limits
+
+- **It only blocks browser signals on the page.** It cannot hide your camera, microphone, screen sharing, leaving full screen, or a separate locked-down test app.
+- **It cannot control a website's own server.** If a website checks in with its server in a different way (for example, a server-side timer or "heartbeat"), this tool may not stop that.
+- **Turn tab-switch hiding on before the page loads.** For it to work, switch it on and then reload the page (see Part 5). It is off on every other site by default.
+- **Some pages are harder to unblock.** Text inside a picture/canvas, a protected embedded frame, or a very custom editor may still not work perfectly. In those cases, try **Copy all page text** or **Paste into editor** in the popup.
+- **Use it responsibly.** Follow the rules of the website, class, or test you are using.
+
+---
+
 ## Part 1: Download it from GitHub (do this once)
 
 You don't need to install any extra programs.
