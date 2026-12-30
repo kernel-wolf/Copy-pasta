@@ -1,0 +1,133 @@
+const STORAGE_KEY = 'disabledSites';
+
+const badge = document.getElementById('status-badge');
+const domainEl = document.getElementById('domain');
+const toggle = document.getElementById('enabled-toggle');
+const copyButton = document.getElementById('copy-all');
+const feedback = document.getElementById('feedback');
+const pausedSection = document.getElementById('paused-section');
+const pausedList = document.getElementById('paused-list');
+
+let activeTab = null;
+let disabledSites = [];
+let hostname = '';
+
+function setFeedback(message, isError = false) {
+  feedback.textContent = message || '';
+  feedback.classList.toggle('error', !!isError);
+}
+
+function renderStatus() {
+  const enabled = !disabledSites.includes(hostname) &&
+    !disabledSites.some((site) => hostname.endsWith('.' + site));
+  toggle.checked = enabled;
+  toggle.disabled = !activeTab;
+  copyButton.disabled = !activeTab;
+  badge.textContent = enabled ? 'Active' : 'Paused';
+  badge.classList.toggle('paused', !enabled);
+}
+
+function renderPausedSites() {
+  pausedList.replaceChildren();
+  pausedSection.hidden = disabledSites.length === 0;
+  for (const site of disabledSites) {
+    const li = document.createElement('li');
+    const label = document.createElement('span');
+    label.textContent = site;
+    label.title = site;
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.textContent = 'Resume';
+    remove.addEventListener('click', () => resumeSite(site));
+    li.append(label, remove);
+    pausedList.appendChild(li);
+  }
+}
+
+async function saveSites() {
+  await chrome.storage.local.set({ [STORAGE_KEY]: disabledSites });
+  renderStatus();
+  renderPausedSites();
+}
+
+function pauseSite() {
+  if (!disabledSites.includes(hostname)) disabledSites.push(hostname);
+  saveSites();
+}
+
+function resumeSite(site) {
+  disabledSites = disabledSites.filter(
+    (entry) => entry !== site && !site.endsWith('.' + entry)
+  );
+  saveSites();
+}
+
+async function copyAllText() {
+  setFeedback('');
+  copyButton.disabled = true;
+  try {
+    let result;
+    try {
+      result = await chrome.tabs.sendMessage(activeTab.id, { type: 'copyAllText' });
+    } catch (_) {
+      // Content script may not be present on an already-open tab.
+      const injected = await chrome.scripting.executeScript({
+        target: { tabId: activeTab.id },
+        func: () => {
+          const text = (
+            (document.body && (document.body.innerText || document.body.textContent)) || ''
+          ).trim();
+          if (!text) return { ok: false, error: 'No text found on this page.' };
+          return navigator.clipboard.writeText(text)
+            .then(() => ({ ok: true, length: text.length }))
+            .catch(() => ({ ok: false, error: 'Could not access the clipboard.' }));
+        }
+      });
+      result = injected && injected[0] && injected[0].result;
+    }
+    if (result && result.ok) {
+      setFeedback(`Copied ${result.length} characters.`);
+    } else {
+      setFeedback((result && result.error) || 'Could not copy page text.', true);
+    }
+  } catch (error) {
+    setFeedback(error.message || String(error), true);
+  } finally {
+    copyButton.disabled = !activeTab;
+  }
+}
+
+async function init() {
+  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  activeTab = tab && tab.url ? tab : null;
+  let parsed = null;
+  if (activeTab) {
+    try {
+      const url = new URL(activeTab.url);
+      if (url.protocol === 'http:' || url.protocol === 'https:') parsed = url;
+    } catch (_) {
+      parsed = null;
+    }
+  }
+  if (!parsed) {
+    activeTab = null;
+    domainEl.textContent = 'Open a web page to use Copy Pasta.';
+    renderStatus();
+    return;
+  }
+
+  hostname = parsed.hostname;
+  domainEl.textContent = hostname;
+  const stored = await chrome.storage.local.get(STORAGE_KEY);
+  disabledSites = stored[STORAGE_KEY] || [];
+  renderStatus();
+  renderPausedSites();
+}
+
+toggle.addEventListener('change', () => {
+  if (toggle.checked) resumeSite(hostname);
+  else pauseSite();
+});
+copyButton.addEventListener('click', copyAllText);
+
+init();

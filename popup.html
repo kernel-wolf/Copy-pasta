@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Copy Pasta</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <h1>Copy Pasta</h1>
+    <span id="status-badge" class="badge">Active</span>
+  </header>
+
+  <main>
+    <p id="domain" class="domain"></p>
+
+    <label class="toggle-row" for="enabled-toggle">
+      <span>Unblock copy &amp; paste here</span>
+      <input type="checkbox" id="enabled-toggle" checked>
+      <span class="switch" aria-hidden="true"></span>
+    </label>
+
+    <button id="copy-all" type="button">Copy all page text</button>
+    <p id="feedback" class="feedback" role="status" aria-live="polite"></p>
+
+    <section id="paused-section" class="paused" hidden>
+      <h2>Paused sites</h2>
+      <ul id="paused-list"></ul>
+    </section>
+  </main>
+
+  <footer>If protection persists, reload the tab.</footer>
+  <script src="popup.js"></script>
+</body>
+</html>
