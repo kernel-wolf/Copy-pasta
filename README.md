@@ -1,45 +1,77 @@
-# Copy Pasta
+# Copy Pasta — a simple guide
 
-A Chrome Manifest V3 extension that restores text selection, copy, paste, and the right-click context menu on sites that try to block them (such as `litcoder.in`).
+Copy Pasta is a small Chrome tool that lets you select, copy, and paste on websites that try to stop you — for example, code on learning sites like `litcoder.in`.
 
-## Install locally (no build step)
+It works only in **Google Chrome** (also works in browsers built on Chrome, like Edge and Brave). Everything stays on your computer: no account, no sign-up, nothing sent to a server.
 
-1. Open `chrome://extensions`.
-2. Turn on **Developer mode** (top right).
-3. Click **Load unpacked** and select this folder.
-4. Pin **Copy Pasta** to the toolbar and open its popup on any page.
+---
 
-Reload an already-open tab once after installing so the content scripts run from the start.
+## Part 1: Install it (do this once)
 
-## Use
+You already have the **Copy Pasta** folder on your computer. Keep all the files together in that folder — don't delete or move individual files.
 
-- **On by default** on every site. No setup needed.
-- **Toggle off for a site** in the popup (chrome icon → Copy Pasta → "Unblock copy & paste here"). Paused domains are saved in `chrome.storage.local` and listed in the popup with a **Resume** button. The change applies immediately; reload the tab if a page cached its own restrictions.
-- **Copy all page text** copies the page's visible text to the clipboard in one click, as a fallback for stubborn pages.
-- **Paste into editor** reads your clipboard (or the last text copied on the page) and inserts it directly into the focused code editor via `insertText`, bypassing the site's paste-event checks entirely. Click inside the editor first, then use the popup button.
+1. Open **Google Chrome**.
+2. In the address bar (where you type websites), type `chrome://extensions` and press **Enter**.
+3. In the top-right corner, switch on **Developer mode**.
+   - You'll see a few extra buttons appear. This is normal; Chrome just needs this switch to load a local tool.
+4. Click **Load unpacked**.
+5. A file picker opens. Find and select the **Copy Pasta** folder, then click **Select Folder** (or **Open**).
+6. You should now see a **Copy Pasta** card in the list, with a puzzle-piece icon. That means it's installed.
 
-## How it bypasses restrictions
+**Pin it so it's easy to reach:** click the puzzle-piece icon near the top-right of Chrome, find **Copy Pasta**, and click the pin icon next to it. The Copy Pasta icon will now stay in Chrome's toolbar.
 
-`unblocker.js` runs at `document_start` in the page's MAIN world, before the site's scripts:
+**One last step:** reload any tabs that were already open before you installed it. Just click the reload (circular arrow) button on each tab.
 
-- Injects a high-specificity `user-select: auto !important` stylesheet and strips inline `user-select` styles.
-- Hooks `EventTarget.prototype.addEventListener` to drop page listeners for `copy`, `cut`, `paste`, `contextmenu`, `selectstart`, `dragstart`, and `select`, plus mouse handlers that explicitly clear the selection.
-- Installs capture-phase shields that call `stopImmediatePropagation()` (never `preventDefault()`) so inline `oncopy` / `onpaste` / `oncontextmenu` attributes cannot cancel native actions, and lets Ctrl/Cmd + C, V, X, A reach the browser.
-- Uses a `MutationObserver` to clean restrictions re-added by scripts or SPAs.
+---
 
-`content.js` runs in the extension's isolated world to sync the per-site setting and answer popup requests.
+## Part 2: Everyday use
 
-## Limitations
+### Copy and paste normally
 
-- Cross-origin iframes cannot be modified by browser extensions (browser security boundary).
-- Content rendered as `<canvas>` or images has no text to select; only the "Copy all page text" button can help if the DOM contains the text.
-- Pages that aggressively clear selections on every mouse event or rebuild their DOM with custom code may need a site-specific rule.
+- Highlight text or code with your mouse — even on sites that normally won't let you.
+- Press **Ctrl + C** to copy (**Command + C** on a Mac).
+- Click into a text box or code editor and press **Ctrl + V** (**Command + V** on a Mac) to paste.
+- Right-click still works, so you can use **Copy**, **Paste**, and the rest of the menu.
+
+### If a code editor refuses to paste
+
+Some sites show a "copy paste is not allowed" message even after the normal fix. For those:
+
+1. Select and copy your code as usual (or copy it from anywhere else).
+2. **Click inside the code editor** so your cursor is there.
+3. Click the **Copy Pasta** icon in Chrome's toolbar.
+4. Click **Paste into editor**.
+
+Your code goes straight into the editor. If the clipboard is empty, Copy Pasta uses the last thing you copied on that page instead.
+
+### Extra button: Copy all page text
+
+If you just want everything on the page as plain text: click the **Copy Pasta** icon, then **Copy all page text**. You can paste it into any document.
+
+---
+
+## Part 3: Turn it off for a specific website
+
+By default, Copy Pasta is **on for every website**. If you want it to leave a certain site alone:
+
+1. Open that website.
+2. Click the **Copy Pasta** icon.
+3. Switch off **Unblock copy & paste here**. The badge at the top changes from **Active** to **Paused**.
+4. Reload the page so the site's own behavior fully returns.
+
+To turn it back on later, open that site, click the icon, and switch it back on — or click **Resume** next to the site name in the **Paused sites** list in the popup.
+
+---
 
 ## Troubleshooting
 
-If a specific page still blocks copying, open DevTools there and check:
-- Whether the protected text is inside a cross-origin `<iframe>`.
-- Which listeners fire on `copy` / `keydown` / `mouseup` (DevTools → Sources → Event Listener Breakpoints).
-- Any `user-select` rules or `getSelection().removeAllRanges()` calls.
+| Problem | What to try |
+| --- | --- |
+| Nothing happens on a site | Click the Copy Pasta icon and check that it says **Active**, not **Paused**. Then reload the page. |
+| I installed it but an already-open tab still blocks copying | Reload that tab (circular arrow button). |
+| I updated the files and want Chrome to pick up the changes | Go to `chrome://extensions`, find the **Copy Pasta** card, and click the reload icon on that card. Then reload the website tab. |
+| A code editor still says "copy paste is not allowed" | Click inside the editor, open the Copy Pasta icon, and use **Paste into editor**. |
+| The icon isn't visible | Click the puzzle-piece icon in Chrome's toolbar and pin **Copy Pasta**. |
+| Copy Pasta card shows an error | Go to `chrome://extensions`, click **Remove** on the Copy Pasta card, then repeat Part 1 to load the folder again. |
 
-Send me the offending JavaScript snippet or a publicly reachable lesson URL and I can add a targeted fix.
+If a particular website still won't cooperate, tell me the website name and exactly what happens when you try to copy or paste, and I'll adjust it for you.
