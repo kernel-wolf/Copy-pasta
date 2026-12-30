@@ -6,17 +6,29 @@ It works only in **Google Chrome** (also works in browsers built on Chrome, like
 
 ---
 
-## Part 1: Install it (do this once)
+## Part 1: Download it from GitHub (do this once)
 
-You already have the **Copy Pasta** folder on your computer. Keep all the files together in that folder — don't delete or move individual files.
+You don't need to install any extra programs.
 
-1. Open **Google Chrome**.
-2. In the address bar (where you type websites), type `chrome://extensions` and press **Enter**.
-3. In the top-right corner, switch on **Developer mode**.
-   - You'll see a few extra buttons appear. This is normal; Chrome just needs this switch to load a local tool.
-4. Click **Load unpacked**.
-5. A file picker opens. Find and select the **Copy Pasta** folder, then click **Select Folder** (or **Open**).
-6. You should now see a **Copy Pasta** card in the list, with a puzzle-piece icon. That means it's installed.
+1. Open **Google Chrome** and go to the project page:
+   **https://github.com/kernel-wolf/Copy-pasta**
+2. Click the green **Code** button, then click **Download ZIP**.
+3. The download saves a file called something like `Copy-pasta-main.zip` in your **Downloads** folder.
+4. Open that file to unzip (extract) it:
+   - **Windows:** right-click the ZIP file → **Extract All…** → **Extract**.
+   - **Mac:** double-click the ZIP file.
+5. You now have a folder named `Copy-pasta-main`. **Keep this folder** — Chrome will use it in the next step. You can move it to your Documents or Desktop if you like, but don't delete it or rename individual files inside it.
+
+---
+
+## Part 2: Install it in Chrome (do this once)
+
+1. In Chrome's address bar (where you type websites), type `chrome://extensions` and press **Enter**.
+2. In the top-right corner, switch on **Developer mode**.
+   - You'll see a few extra buttons appear. This is normal; Chrome just needs this switch to load the downloaded tool.
+3. Click **Load unpacked**.
+4. In the file picker, find the **Copy-pasta-main** folder you extracted in Part 1 and click **Select Folder** (or **Open**).
+5. You should now see a **Copy Pasta** card in the list, with a puzzle-piece icon. That means it's installed.
 
 **Pin it so it's easy to reach:** click the puzzle-piece icon near the top-right of Chrome, find **Copy Pasta**, and click the pin icon next to it. The Copy Pasta icon will now stay in Chrome's toolbar.
 
@@ -24,7 +36,7 @@ You already have the **Copy Pasta** folder on your computer. Keep all the files 
 
 ---
 
-## Part 2: Everyday use
+## Part 3: Everyday use
 
 ### Copy and paste normally
 
@@ -50,7 +62,7 @@ If you just want everything on the page as plain text: click the **Copy Pasta** 
 
 ---
 
-## Part 3: Turn it off for a specific website
+## Part 4: Turn it off for a specific website
 
 By default, Copy Pasta is **on for every website**. If you want it to leave a certain site alone:
 
@@ -63,15 +75,26 @@ To turn it back on later, open that site, click the icon, and switch it back on 
 
 ---
 
+## Getting updates later
+
+When a newer version is posted on GitHub:
+
+1. Go back to **https://github.com/kernel-wolf/Copy-pasta** and download the ZIP again (Part 1).
+2. Extract it to a new folder and note its name (for example `Copy-pasta-main`).
+3. Go to `chrome://extensions`, click **Remove** on the old **Copy Pasta** card, then click **Load unpacked** and pick the new folder (Part 2).
+4. Reload any open website tabs.
+
+---
+
 ## Troubleshooting
 
 | Problem | What to try |
 | --- | --- |
 | Nothing happens on a site | Click the Copy Pasta icon and check that it says **Active**, not **Paused**. Then reload the page. |
 | I installed it but an already-open tab still blocks copying | Reload that tab (circular arrow button). |
-| I updated the files and want Chrome to pick up the changes | Go to `chrome://extensions`, find the **Copy Pasta** card, and click the reload icon on that card. Then reload the website tab. |
+| The Copy Pasta card shows an error | Go to `chrome://extensions`, click **Remove**, then repeat Part 2 and pick the folder you extracted in Part 1. |
 | A code editor still says "copy paste is not allowed" | Click inside the editor, open the Copy Pasta icon, and use **Paste into editor**. |
 | The icon isn't visible | Click the puzzle-piece icon in Chrome's toolbar and pin **Copy Pasta**. |
-| Copy Pasta card shows an error | Go to `chrome://extensions`, click **Remove** on the Copy Pasta card, then repeat Part 1 to load the folder again. |
+| Windows asks what to open the ZIP with | Right-click the ZIP file and choose **Extract All…** instead of double-clicking it. |
 
 If a particular website still won't cooperate, tell me the website name and exactly what happens when you try to copy or paste, and I'll adjust it for you.
