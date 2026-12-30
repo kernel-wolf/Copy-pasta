@@ -229,6 +229,7 @@
     }
     for (const type of TAB_WATCH_EVENTS) {
       nativeAddEventListener.call(window, type, shieldTabSwitch, true);
+      nativeAddEventListener.call(document, type, shieldTabSwitch, true);
     }
     installTabVisibilitySpoof();
 
